@@ -3,9 +3,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const productId = parseInt(params.id, 10)
+  const { id: rawId } = await params
+  const productId = parseInt(rawId, 10)
   if (isNaN(productId)) {
     return NextResponse.json(
       { success: false, message: 'ID produk tidak valid.', data: null },
@@ -26,9 +27,10 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const productId = parseInt(params.id, 10)
+  const { id: rawId } = await params
+  const productId = parseInt(rawId, 10)
   if (isNaN(productId)) {
     return NextResponse.json(
       { success: false, message: 'ID produk tidak valid.', data: null },
@@ -80,9 +82,10 @@ export async function POST(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const productId = parseInt(params.id, 10)
+  const { id: rawId } = await params
+  const productId = parseInt(rawId, 10)
   if (isNaN(productId)) {
     return NextResponse.json(
       { success: false, message: 'ID produk tidak valid.', data: null },
