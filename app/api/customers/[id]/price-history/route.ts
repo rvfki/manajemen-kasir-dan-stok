@@ -3,9 +3,10 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET(
   _request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const customerId = parseInt(params.id, 10)
+  const { id } = await params
+  const customerId = parseInt(id, 10)
   if (isNaN(customerId)) {
     return NextResponse.json(
       { success: false, message: 'ID pelanggan tidak valid.', data: null },

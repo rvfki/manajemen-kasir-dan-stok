@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuthStore } from '@/stores/authStore'
@@ -21,7 +21,7 @@ function SkeletonCard() {
   return <div className="bg-gray-200 animate-pulse rounded-2xl h-32" />
 }
 
-export default function DashboardPage() {
+function DashboardContent() {
   const { user } = useAuthStore()
   const { showToast } = useToastStore()
   const searchParams = useSearchParams()
@@ -179,5 +179,13 @@ export default function DashboardPage() {
         </div>
       </section>
     </div>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense>
+      <DashboardContent />
+    </Suspense>
   )
 }
