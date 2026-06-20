@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  name           String
+  email          String        @unique
+  password       String
+  role           String        @default("employee")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  transactions   Transaction[]
+
+  @@map("users")
+}
+
+model Product {
+  id                Int               @id @default(autoincrement())
+  name              String
+  barcode           String?           @unique
+  size              String?
+  colorCode         String?           @map("color_code")
+  costPrice         Decimal           @map("cost_price") @db.Decimal(15, 2)
+  minPrice          Decimal           @map("min_price") @db.Decimal(15, 2)
+  sellingPrice      Decimal           @map("selling_price") @db.Decimal(15, 2)
+  stock             Decimal           @db.Decimal(15, 4)
+  unit              String
+  imagePath         String?           @map("image_path")
+  stockMinThreshold Int               @default(10) @map("stock_min_threshold")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  location          ProductLocation?
+  transactionItems  TransactionItem[]
+
+  @@map("products")
+}
+
+model ProductLocation {
+  id            Int      @id @default(autoincrement())
+  productId     Int      @unique @map("product_id")
+  coordinateTag String?  @map("coordinate_tag")
+  imagePath     String?  @map("image_path")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_locations")
+}
+
+model Customer {
+  id           Int           @id @default(autoincrement())
+  name         String
+  phone        String?
+  isSpecial    Boolean       @default(false) @map("is_special")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  transactions Transaction[]
+
+  @@map("customers")
+}
+
+model Transaction {
+  id              Int               @id @default(autoincrement())
+  customerId      Int?              @map("customer_id")
+  userId          Int               @map("user_id")
+  status          String            @default("approved")
+  totalAmount     Decimal           @map("total_amount") @db.Decimal(15, 2)
+  discountAmount  Decimal           @default(0) @map("discount_amount") @db.Decimal(15, 2)
+  finalAmount     Decimal           @map("final_amount") @db.Decimal(15, 2)
+  notes           String?
+  transactionDate DateTime          @map("transaction_date") @db.Date
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  items           TransactionItem[]
+  customer        Customer?         @relation(fields: [customerId], references: [id])
+  user            User              @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
+
+model TransactionItem {
+  id            Int         @id @default(autoincrement())
+  transactionId Int         @map("transaction_id")
+  productId     Int         @map("product_id")
+  quantity      Decimal     @db.Decimal(15, 4)
+  sellingPrice  Decimal     @map("selling_price") @db.Decimal(15, 2)
+  minPrice      Decimal     @map("min_price") @db.Decimal(15, 2)
+  subtotal      Decimal     @db.Decimal(15, 2)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  product       Product     @relation(fields: [productId], references: [id])
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@map("transaction_items")
+}
